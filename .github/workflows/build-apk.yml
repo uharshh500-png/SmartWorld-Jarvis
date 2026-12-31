@@ -8,11 +8,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip SmartWorld Project
+      - name: Unzip & Fix SmartWorld Project
         run: |
           if [ -f "SmartWorld-Jarvis-v7-Android.zip" ]; then
             unzip -o SmartWorld-Jarvis-v7-Android.zip
           fi
+          python3 - << 'PY'
+          for fn in ("CommandProcessor.kt", "WakeWordService.kt"):
+              p = f"SmartWorld/app/src/main/java/com/smartworld/assistant/{fn}"
+              s = open(p, encoding="utf-8").read()
+              s = s.replace(r'\s', r'\\s').replace(r'\d', r'\\d').replace(r'\b', r'\\b')
+              s = s.replace('Say "$name"', "Say '$name'")
+              open(p, "w", encoding="utf-8").write(s)
+          PY
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
